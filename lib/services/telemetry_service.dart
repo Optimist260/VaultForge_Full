@@ -7,7 +7,7 @@ import '../models/log_message.dart';
 final telemetryStreamProvider = StreamProvider<LogMessage>((ref) {
   final controller = StreamController<LogMessage>();
 
-  const String url = 'http://192.168.1.5:8000/api/telemetry';
+  const String url = 'http://192.168.1.28:8000/api/telemetry';
 
   // Use the specific enum for the request method as required
   final sseStream = SSEClient.subscribeToSSE(

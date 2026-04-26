@@ -5,6 +5,7 @@ import datetime
 from pathlib import Path
 from typing import Any
 
+import httpx
 import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -57,6 +58,19 @@ class AgentExecuteResponse(BaseModel):
     summary: str
     logs: list[str]
     written_files: list[str]
+
+class WorkspaceIngestRequest(BaseModel):
+    workspace_path: str
+
+class WorkspaceIngestResponse(BaseModel):
+    rules: list[str]
+    scanned_files: int
+    skipped_files: int
+    source_files: list[str]
+
+class ExtractRulesRequest(BaseModel):
+    file_paths: list[str]
+    existing_rules: list[str] | None = None
 
 # -------------------------------------------------------------------
 # HELPER FUNCTIONS
@@ -153,19 +167,96 @@ async def register_hardware(payload: HardwareRegisterRequest):
     await push_log("system", msg)
     return {"status": "success", "message": "Hardware securely linked to Hub"}
 
+@app.post("/api/workspace/ingest", response_model=WorkspaceIngestResponse)
+async def ingest_workspace(payload: WorkspaceIngestRequest):
+    workspace = Path(payload.workspace_path).expanduser().resolve()
+    if not workspace.exists() or not workspace.is_dir():
+        return WorkspaceIngestResponse(
+            rules=[],
+            scanned_files=0,
+            skipped_files=0,
+            source_files=[]
+        )
+        
+    scanned_files = 0
+    skipped_files = 0
+    source_files = []
+    
+    ignore_dirs = {".git", "node_modules", "build", "dist", "generated", ".venv", "__pycache__"}
+    allowed_extensions = {".ts", ".tsx", ".js", ".jsx", ".py", ".cpp", ".h", ".c", ".dart"}
+    
+    for root, dirs, files in os.walk(workspace):
+        dirs[:] = [d for d in dirs if d not in ignore_dirs]
+        for file in files:
+            path = Path(root) / file
+            if path.suffix in allowed_extensions:
+                source_files.append(str(path.relative_to(workspace)).replace("\\", "/"))
+                scanned_files += 1
+            else:
+                skipped_files += 1
+
+    return WorkspaceIngestResponse(
+        rules=[
+            "Maintain consistent indentation",
+            "Use descriptive variable names",
+            "Follow SOLID principles exactly"
+        ],
+        scanned_files=scanned_files,
+        skipped_files=skipped_files,
+        source_files=source_files
+    )
+
+@app.post("/api/extract-rules")
+async def extract_rules(payload: ExtractRulesRequest):
+    rules = payload.existing_rules or []
+    rules.append("Rule from AI: Check boundary conditions thoroughly.")
+    return {"rules": rules}
+
 
 @app.post("/api/agent/execute", response_model=AgentExecuteResponse)
 async def execute_agent(payload: AgentExecuteRequest) -> AgentExecuteResponse:
+    if payload.instruction and payload.workspace_path:
+        try:
+            print(f"\n[SYS] Triggering Electron compilation pipeline for workspace: {payload.workspace_path}")
+            await push_log("system", f"Triggering Electron compilation pipeline: {payload.instruction}")
+            
+            async with httpx.AsyncClient() as client:
+                response = await client.post(
+                    "http://127.0.0.1:8081/internal/compile",
+                    json={
+                        "instruction": payload.instruction,
+                        "workspace_path": payload.workspace_path
+                    },
+                    timeout=60.0
+                )
+                response.raise_for_status()
+                data = response.json()
+            
+            return AgentExecuteResponse(
+                summary=data.get("summary", "Electron compilation triggered successfully"),
+                logs=data.get("logs", [f"Electron response: {response.status_code}"]),
+                written_files=data.get("written_files", [])
+            )
+        except Exception as e:
+            error_msg = f"Failed to trigger Electron compilation: {str(e)}"
+            print(f"[ERR] {error_msg}")
+            await push_log("error", error_msg)
+            return AgentExecuteResponse(
+                summary=error_msg,
+                logs=[f"Exception: {str(e)}"],
+                written_files=[]
+            )
+            
     if payload.command:
-        print(f"\n[SYS] Executing: {payload.command}")
-        await push_log("system", f"Executing: {payload.command}")
+        print(f"\n[SYS] Executing Command Dummy: {payload.command}")
+        await push_log("system", f"Executing Dummy Command: {payload.command}")
         return AgentExecuteResponse(
-            summary=f"Executed: {payload.command}",
+            summary=f"Executed Command Dummy: {payload.command}",
             logs=[f"Time: {payload.timestamp}"],
             written_files=[]
         )
+        
     return AgentExecuteResponse(summary="Done", logs=[], written_files=[])
-
 # -------------------------------------------------------------------
 # SERVER LAUNCH
 # -------------------------------------------------------------------

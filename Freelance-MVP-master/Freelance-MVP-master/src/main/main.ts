@@ -6,6 +6,7 @@ import { ReviewAuditService } from "./services/ReviewAuditService";
 import { DockerCommandBuilder } from "./services/DockerCommandBuilder";
 import { PreflightService } from "./services/PreflightService";
 import { CompileJobManager } from "./services/CompileJobManager";
+import { InternalListener } from "./services/InternalListener";
 import { registerReviewHandlers } from "./ipc/reviewHandlers";
 import { registerCompileHandlers } from "./ipc/compileHandlers";
 import { registerContextHandlers } from "./ipc/contextHandlers";
@@ -15,6 +16,7 @@ const workspaceDir = process.cwd();
 const fileDiffService = new FileDiffService();
 const reviewAuditService = new ReviewAuditService(path.join(workspaceDir, "audit", "review-events.jsonl"));
 const compileJobManager = new CompileJobManager(new DockerCommandBuilder(), new PreflightService());
+const internalListener = new InternalListener(compileJobManager);
 
 let mainWindow: BrowserWindow | null = null;
 let currentItems: ReviewItem[] = [];
@@ -46,6 +48,8 @@ function createWindow(): BrowserWindow {
 app.whenReady().then(() => {
   log.initialize();
   mainWindow = createWindow();
+
+  internalListener.start();
 
   registerReviewHandlers(
     fileDiffService,

@@ -3,17 +3,50 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/telemetry_service.dart';
 import '../services/command_service.dart';
 
-class DashboardScreen extends ConsumerWidget {
+class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends ConsumerState<DashboardScreen> {
+  final TextEditingController _commandController = TextEditingController();
+
+  @override
+  void dispose() {
+    _commandController.dispose();
+    super.dispose();
+  }
+
+  void _dispatchCommand() {
+    final text = _commandController.text.trim();
+    if (text.isNotEmpty) {
+      CommandService().dispatchAgentCommand(text);
+      _commandController.clear();
+      
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            '[SYS] Command Dispatched to Hub',
+            style: TextStyle(fontFamily: 'monospace', color: Colors.black),
+          ),
+          backgroundColor: Colors.greenAccent,
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final telemetryState = ref.watch(telemetryStreamProvider);
 
     return Scaffold(
       backgroundColor: Colors.black,
+      resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        title: const Text('VaultForge Node Active', style: TextStyle(color: Colors.greenAccent)),
+        title: const Text('VaultForge Node Active', style: TextStyle(color: Colors.greenAccent, fontFamily: 'monospace')),
         backgroundColor: Colors.grey[900],
       ),
       body: Column(
@@ -34,6 +67,39 @@ class DashboardScreen extends ConsumerWidget {
             ),
           ),
 
+          // --- AGENT DISPATCH CLI ---
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+            color: Colors.black,
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _commandController,
+                    style: const TextStyle(color: Colors.greenAccent, fontFamily: 'monospace'),
+                    cursorColor: Colors.greenAccent,
+                    decoration: InputDecoration(
+                      prefixText: '> ',
+                      prefixStyle: const TextStyle(color: Colors.greenAccent, fontFamily: 'monospace'),
+                      filled: true,
+                      fillColor: Colors.grey[900],
+                      border: const OutlineInputBorder(
+                        borderSide: BorderSide.none,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    ),
+                    onSubmitted: (_) => _dispatchCommand(),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton(
+                  icon: const Icon(Icons.send, color: Colors.greenAccent),
+                  onPressed: _dispatchCommand,
+                ),
+              ],
+            ),
+          ),
+
           // --- BOTTOM: THE CONTROL DECK ---
           Container(
             padding: const EdgeInsets.all(16.0),
@@ -42,7 +108,6 @@ class DashboardScreen extends ConsumerWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  // BUTTON 1: PING HUB
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.black,
@@ -52,10 +117,11 @@ class DashboardScreen extends ConsumerWidget {
                     icon: const Icon(Icons.cell_tower),
                     label: const Text('Ping Hub'),
                     onPressed: () {
-                      ref.read(commandServiceProvider).sendCommand('ping');
+                      // Note: Ensure your commandServiceProvider is correctly defined, 
+                      // otherwise just use CommandService().dispatchAgentCommand('ping')
+                      CommandService().dispatchAgentCommand('ping');
                     },
                   ),
-                  // BUTTON 2: LOCK DESKTOP
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.red[900],
@@ -64,7 +130,7 @@ class DashboardScreen extends ConsumerWidget {
                     icon: const Icon(Icons.lock),
                     label: const Text('LOCK PC'),
                     onPressed: () {
-                      ref.read(commandServiceProvider).sendCommand('lock_screen');
+                      CommandService().dispatchAgentCommand('lock_screen');
                     },
                   ),
                 ],

@@ -1,30 +1,43 @@
 import 'dart:convert';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final commandServiceProvider = Provider((ref) => CommandService());
 
 class CommandService {
-  final String _baseUrl = 'http://192.168.1.5:8000/api/command';
+  // TODO: Replace with your actual Desktop IPv4 Address!
+  final String hubIpAddress = "192.168.1.28"; 
+  final String hubApiPort = "8000";
 
-  Future<void> sendCommand(String commandType) async {
+  /// Sends a command to the Python FastAPI backend
+  Future<void> dispatchAgentCommand(String instruction) async {
     try {
+      final url = Uri.parse('http://$hubIpAddress:$hubApiPort/api/agent/execute');
+      
+      print("[CommandService] Dispatching to Hub: $instruction");
+
       final response = await http.post(
-        Uri.parse(_baseUrl),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'command_type': commandType}),
-      ).timeout(const Duration(seconds: 5));
+        url,
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({
+          "instruction": instruction,
+          "workspace_path": "D:/PVT/VIT/APPDEV/CPMain/mad-cp/freelance-mvp-master/freelance-mvp-master", // Adjust if your desktop folder is different
+          "rules": []
+        }),
+      ).timeout(const Duration(seconds: 5)); // 5-second timeout so the app doesn't freeze
 
-      // Requirement: Print the status code
-      print('Command Response Status: ${response.statusCode}');
-
-      if (response.statusCode != 200) {
-        throw Exception('Server returned status code ${response.statusCode}');
+      if (response.statusCode == 200) {
+        print("[CommandService] Success: ${response.body}");
+      } else {
+        print("[CommandService] API Error: ${response.statusCode} - ${response.body}");
       }
     } catch (e) {
-      // Requirement: Handle network timeouts and errors
-      print('Command Error: $e');
-      throw Exception('Failed to send command. Hub might be offline or request timed out.');
+      print("[CommandService] Network Error. Is the Python backend running on $hubIpAddress? Details: $e");
     }
+  }
+
+  /// Alias for older UI buttons (like Ping Hub or Lock PC)
+  Future<void> sendCommand(String instruction) async {
+    return dispatchAgentCommand(instruction);
   }
 }
