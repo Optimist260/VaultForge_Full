@@ -1,0 +1,78 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+migrate.log
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch.json and tasks.json with post-build steps, settings.json with your
+# project settings and extensions.json with suggested extensions. Each belongs in source control.
+# .vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+/build/
+
+# Symbol lookup analytics
+.symbol_tool/
+
+# Android related
+**/android/**/generated/
+**/android/gradle/wrapper/gradle-wrapper.jar
+**/android/app/src/main/res/raw/
+.gradle/
+captures/
+externalNativeBuild/
+gradle-wrapper.jar
+gradlew
+gradlew.bat
+local.properties
+
+# iOS/macOS related
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Flutter/App.framework
+**/ios/Flutter/App.podspec
+**/ios/Flutter/App.xcframework
+**/ios/appStoreReceipt
+**/macos/Flutter/ephemeral/
+DerivedData/
+Runner.archive
+Runner.xcworkspace
+**/Pods/
+**/Podfile.lock
+**/ServiceAccount.json
+
+# Linux related
+**/linux/flutter/ephemeral/
+
+# Windows related
+**/windows/flutter/ephemeral/
+
+# Executable distributions
+*.apk
+*.aab
+*.exe
+*.app
+*.ipa
+
+# Web related
+.web_assets/

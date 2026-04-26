@@ -1,0 +1,407 @@
+:root {
+  --bg: #0f1620;
+  --panel: #182231;
+  --panel-alt: #1f2c3f;
+  --text: #e8eef7;
+  --muted: #97a5bb;
+  --ok: #20a55a;
+  --bad: #d44747;
+  --pending: #a48b2a;
+  --accent: #2f88ff;
+  --border: #2a3a54;
+  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(circle at 20% 0%, #1e2f49, var(--bg) 45%);
+  color: var(--text);
+}
+
+.workspace-setup-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.workspace-setup-panel {
+  width: min(760px, 100%);
+  border: 1px solid var(--border);
+  background: linear-gradient(160deg, var(--panel), var(--panel-alt));
+  border-radius: 14px;
+  padding: 1.4rem;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.workspace-setup-kicker {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.workspace-setup-panel h1 {
+  margin: 0;
+}
+
+.workspace-path {
+  color: var(--muted);
+  margin: 0;
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  font-size: 0.8rem;
+}
+
+.workspace-setup-panel label {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.workspace-setup-panel input {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #0b111b;
+  color: var(--text);
+  padding: 0.55rem 0.6rem;
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  font-size: 0.84rem;
+}
+
+.workspace-loading {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6rem;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem;
+  background: #0f1827;
+}
+
+.workspace-loading p {
+  margin: 0;
+}
+
+.workspace-error {
+  margin: 0;
+  color: #ff8888;
+}
+
+.studio-shell {
+  min-height: 100vh;
+  padding: 1rem;
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.topbar p {
+  margin-top: 0.25rem;
+  color: var(--muted);
+}
+
+.studio-grid {
+  display: grid;
+  grid-template-columns: 25% 20% 1fr;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  align-items: stretch;
+}
+
+.review-actions-section {
+  margin-top: 0.75rem;
+}
+
+.agent-command-panel {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.6rem;
+  min-height: 72vh;
+}
+
+.agent-command-panel h2 {
+  margin: 0;
+}
+
+.agent-log-window {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #0b111b;
+  padding: 0.55rem;
+  overflow: auto;
+  max-height: 50vh;
+}
+
+.agent-log-line {
+  margin: 0 0 0.45rem;
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.agent-log-line:last-child {
+  margin-bottom: 0;
+}
+
+.agent-composer {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.agent-composer label {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.agent-composer textarea {
+  width: 100%;
+  min-height: 120px;
+  resize: vertical;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #0b111b;
+  color: var(--text);
+  padding: 0.6rem;
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  font-size: 0.84rem;
+}
+
+.panel {
+  border: 1px solid var(--border);
+  background: linear-gradient(160deg, var(--panel), var(--panel-alt));
+  border-radius: 10px;
+  padding: 0.75rem;
+}
+
+.file-list-panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 74vh;
+  overflow: auto;
+}
+
+.file-row {
+  width: 100%;
+  text-align: left;
+  background: #0f1827;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 0.25rem 0;
+  padding: 0.5rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.file-row.selected {
+  border-color: var(--accent);
+}
+
+.file-name {
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  font-size: 0.82rem;
+}
+
+.decision-pill {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.decision-pill.approved {
+  color: var(--ok);
+}
+
+.decision-pill.rejected {
+  color: var(--bad);
+}
+
+.decision-pill.pending {
+  color: var(--pending);
+}
+
+.action-panel .button-stack {
+  display: grid;
+  gap: 0.45rem;
+}
+
+button {
+  border: 1px solid var(--border);
+  background: #152236;
+  color: var(--text);
+  border-radius: 8px;
+  padding: 0.45rem 0.6rem;
+  cursor: pointer;
+}
+
+button.primary {
+  border-color: #2f88ff;
+  background: #1a4f98;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.summary-grid div {
+  display: grid;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.4rem;
+  background: #0f1827;
+}
+
+.summary-grid span {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.compile-status pre {
+  background: #0b111b;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5rem;
+  max-height: 28vh;
+  overflow: auto;
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  font-size: 0.75rem;
+}
+
+.knowledge-base-section {
+  margin-top: 0.75rem;
+  display: block;
+}
+
+.knowledge-base-panel {
+  padding: 1rem;
+}
+
+.knowledge-grid {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 0.9rem;
+}
+
+.knowledge-sources,
+.knowledge-rulebook {
+  display: grid;
+  gap: 0.6rem;
+  min-height: 360px;
+}
+
+.knowledge-sources h2,
+.knowledge-rulebook h2 {
+  margin: 0;
+}
+
+.knowledge-sources ul {
+  margin: 0;
+  padding-left: 1rem;
+  list-style: decimal;
+  color: var(--muted);
+  max-height: 270px;
+  overflow: auto;
+}
+
+.knowledge-sources li {
+  margin: 0.3rem 0;
+}
+
+.scan-rules-button {
+  margin-top: auto;
+  width: 100%;
+  font-weight: 700;
+}
+
+.knowledge-rulebook textarea {
+  width: 100%;
+  min-height: 285px;
+  resize: vertical;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #0b111b;
+  color: var(--text);
+  padding: 0.75rem;
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.rule-input-list {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.rule-input-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.45rem;
+  align-items: start;
+}
+
+.rule-input-row textarea {
+  min-height: 86px;
+}
+
+.rules-loading {
+  min-height: 285px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: linear-gradient(160deg, #142136, #0d1521);
+  display: grid;
+  place-items: center;
+  gap: 0.65rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.rules-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid #29415f;
+  border-top-color: var(--accent);
+  animation: kb-spin 1s linear infinite;
+}
+
+.rulebook-footer {
+  margin-top: auto;
+  display: flex;
+  justify-content: flex-end;
+}
+
+@keyframes kb-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 1280px) {
+  .studio-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .knowledge-grid {
+    grid-template-columns: 1fr;
+  }
+}

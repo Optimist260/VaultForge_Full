@@ -1,0 +1,36 @@
+name: flutter_application_cp
+description: "A new Flutter project."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  flutter_riverpod: ^3.3.1
+  go_router: ^14.0.0
+  local_auth: ^2.3.0
+  local_auth_android: ^1.0.45
+  local_auth_darwin: ^1.4.0
+  web_socket_channel: ^3.0.1
+  mobile_scanner: ^6.0.4
+  geolocator: ^13.0.1
+  http: ^1.1.0
+  flutter_client_sse: 2.0.3
+  dio: ^5.9.2
+  multi_split_view: ^3.6.1
+  process_run: ^1.3.2
+  path_provider: ^2.1.5
+  flutter_code_editor: ^0.3.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

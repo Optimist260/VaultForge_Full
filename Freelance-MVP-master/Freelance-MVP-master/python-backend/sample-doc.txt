@@ -1,0 +1,3 @@
+ISR handlers must not allocate heap memory.
+Check HAL status codes for every call.
+Avoid blocking loops without timeout.
